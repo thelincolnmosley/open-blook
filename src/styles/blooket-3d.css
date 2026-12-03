@@ -1,0 +1,313 @@
+@keyframes blookCheckersDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 360px 360px;
+  }
+}
+
+@keyframes blkBounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.01) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes blkFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Official Blooket BlookCheckers tiled background */
+.blk-checkers-bg {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--blk-cyan);
+}
+
+.blk-checkers-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/blook-checkers.png');
+  background-size: 360px 360px;
+  background-repeat: repeat;
+  opacity: 0.14;
+  pointer-events: none;
+  animation: blookCheckersDrift 24s linear infinite;
+}
+
+.blk-checkers-bg > * {
+  position: relative;
+  z-index: 1;
+}
+
+.blk-checkers-bg--purple {
+  background-color: var(--blk-purple);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blk-checkers-bg::before {
+    animation: none;
+  }
+  .blk-float,
+  .blk-bounce-in {
+    animation: none !important;
+  }
+}
+
+.blk-float {
+  animation: blkFloat 2.8s ease-in-out infinite;
+}
+
+.blk-bounce-in {
+  animation: blkBounceIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Title Screen Hero Animations */
+@keyframes blkTitleBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--rot, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--rot, 0deg));
+  }
+}
+
+@keyframes blkPulseGlow {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.blk-title-stage {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  background: linear-gradient(135deg, #0bc2cf 0%, #4f3b9b 52%, #9a49aa 100%);
+  color: #ffffff;
+}
+
+.blk-title-scene-card {
+  position: absolute;
+  width: clamp(190px, 24vw, 310px);
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  border: 4px solid rgba(255, 255, 255, 0.36);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+  object-fit: cover;
+  opacity: 0.34;
+  pointer-events: none;
+  animation: blkTitleBob 6.5s ease-in-out infinite;
+}
+
+.blk-title-blook {
+  position: absolute;
+  width: clamp(54px, 7.5vw, 94px);
+  height: clamp(54px, 7.5vw, 94px);
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.28));
+  pointer-events: none;
+  animation: blkTitleBob var(--dur, 4.2s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.blk-title-play-btn {
+  animation: blkPulseGlow 2.4s ease-in-out infinite;
+}
+
+@media (max-width: 680px) {
+  .blk-title-scene-card {
+    opacity: 0.2;
+  }
+  .blk-title-blook--hide-sm {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blk-title-scene-card,
+  .blk-title-blook,
+  .blk-title-play-btn {
+    animation: none !important;
+  }
+}
+
+/* Official Blooket Inset-Ledge 3D Button */
+.blk-btn {
+  --btn-bg: var(--blk-cyan);
+  --btn-fg: #ffffff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px 15px;
+  border: none;
+  border-radius: 7px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--blk-font-body);
+  font-weight: 800;
+  font-size: calc(1rem * var(--blk-scale));
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 -5px rgba(0, 0, 0, 0.22) inset, 0 2px 4px rgba(0, 0, 0, 0.14);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+.blk-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.blk-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  padding: 12px 18px 13px;
+  box-shadow: 0 -2px rgba(0, 0, 0, 0.22) inset;
+}
+
+.blk-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.blk-btn:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 -5px rgba(0, 0, 0, 0.22) inset, 0 0 0 5px #0f172a;
+}
+
+.blk-btn--display {
+  font-family: var(--blk-font-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.blk-btn--green {
+  --btn-bg: var(--blk-tile-green);
+}
+
+.blk-btn--purple {
+  --btn-bg: var(--blk-purple);
+}
+
+.blk-btn--orange {
+  --btn-bg: var(--blk-tile-orange);
+}
+
+.blk-btn--red {
+  --btn-bg: var(--blk-tile-red);
+}
+
+.blk-btn--blue {
+  --btn-bg: var(--blk-tile-blue);
+}
+
+.blk-btn--gold {
+  --btn-bg: var(--blk-gold);
+  --btn-fg: #3a3a3a;
+}
+
+.blk-btn--neutral {
+  --btn-bg: #e9e9e9;
+  --btn-fg: var(--blk-text);
+}
+
+.blk-btn--dark {
+  --btn-bg: var(--blk-dark);
+}
+
+.blk-btn--sm {
+  padding: 7px 12px 11px;
+  font-size: calc(0.875rem * var(--blk-scale));
+  border-radius: 6px;
+  box-shadow: 0 -4px rgba(0, 0, 0, 0.22) inset;
+}
+
+.blk-btn--sm:active:not(:disabled) {
+  padding: 9px 12px 9px;
+  box-shadow: 0 -2px rgba(0, 0, 0, 0.22) inset;
+}
+
+.blk-btn--lg {
+  padding: 13px 26px 19px;
+  font-size: calc(1.2rem * var(--blk-scale));
+  border-radius: 9px;
+  box-shadow: 0 -6px rgba(0, 0, 0, 0.22) inset;
+}
+
+/* Blooket Card */
+.blk-card {
+  background: var(--blk-surface);
+  color: var(--blk-text);
+  border-radius: 10px;
+  border: 2px solid var(--blk-border);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
+}
+
+:root[data-high-contrast='true'] .blk-card {
+  border-width: 3px;
+}
+
+/* Native <dialog> modal styling (Modern Web Guidance) */
+dialog.blk-dialog {
+  margin: auto;
+  padding: 0;
+  border: 3px solid var(--blk-border);
+  border-radius: 14px;
+  background: var(--blk-surface);
+  color: var(--blk-text);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.22), 0 24px 48px rgba(15, 23, 42, 0.35);
+  max-width: min(94vw, 680px);
+  width: 100%;
+  max-height: 90dvh;
+  overflow: hidden;
+}
+
+dialog.blk-dialog--wide {
+  max-width: min(95vw, 820px);
+}
+
+dialog.blk-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: blkBounceIn 0.2s ease-out;
+}
+
+dialog.blk-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.blk-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

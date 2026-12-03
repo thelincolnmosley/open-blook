@@ -1,0 +1,90 @@
+:root {
+  --blk-font-display: 'Titan One', Impact, sans-serif;
+  --blk-font-body: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Official Blooket core.css Palette */
+  --blk-purple: #9a49aa;
+  --blk-purple-dark: #411060;
+  --blk-purple-ledge: #6e317a;
+
+  --blk-cyan: #0bc2cf;
+  --blk-cyan-dark: #118891;
+  --blk-cyan-ledge: #08949e;
+
+  --blk-teal-mastery: #055b61;
+  --blk-teal-mastery-dark: #032d30;
+
+  --blk-green-bright: #4bc22e;
+  --blk-green-reveal: #8bdc6f;
+  --blk-red-incorrect: #c43a35;
+  --blk-gray-faded: #8c8c8c;
+
+  /* Official 4 Multiple-Choice Answer Tile Colors */
+  --blk-ans-0: #ffa31e;
+  --blk-ans-1: #3378ff;
+  --blk-ans-2: #00cf77;
+  --blk-ans-3: #ff462b;
+
+  /* Button accents */
+  --blk-tile-orange: #ffa31e;
+  --blk-tile-orange-ledge: #cc7d0c;
+  --blk-tile-blue: #3378ff;
+  --blk-tile-blue-ledge: #2057c4;
+  --blk-tile-green: #4bc22e;
+  --blk-tile-green-ledge: #35911f;
+  --blk-tile-red: #c43a35;
+  --blk-tile-red-ledge: #922824;
+
+  --blk-neutral: #f1f5f9;
+  --blk-neutral-ledge: #cbd5e1;
+  --blk-dark: #3a3a3a;
+  --blk-dark-ledge: #1e1e1e;
+
+  --blk-surface: #ffffff;
+  --blk-surface-muted: #f7f7f7;
+  --blk-text: #3a3a3a;
+  --blk-text-muted: #64748b;
+  --blk-border: #dcdcdc;
+
+  --blk-gold: #ffc000;
+  --blk-gold-ledge: #cc9800;
+
+  --blk-scale: 1;
+}
+
+:root[data-text-scale='sm'] {
+  --blk-scale: 0.9;
+}
+
+:root[data-text-scale='md'] {
+  --blk-scale: 1;
+}
+
+:root[data-text-scale='lg'] {
+  --blk-scale: 1.15;
+}
+
+:root[data-text-scale='xl'] {
+  --blk-scale: 1.32;
+}
+
+:root[data-high-contrast='true'] {
+  --blk-purple: #5b1f6d;
+  --blk-purple-ledge: #360d42;
+  --blk-surface: #ffffff;
+  --blk-surface-muted: #e2e8f0;
+  --blk-text: #020617;
+  --blk-text-muted: #1e293b;
+  --blk-border: #0f172a;
+  --blk-ans-0: #b85e00;
+  --blk-ans-1: #1248b8;
+  --blk-ans-2: #007d47;
+  --blk-ans-3: #b71c1c;
+  --blk-green-bright: #1f7a12;
+  --blk-green-reveal: #2c8f1d;
+  --blk-red-incorrect: #9c1a16;
+  --blk-tile-orange: #b85e00;
+  --blk-tile-blue: #1248b8;
+  --blk-tile-green: #1f7a12;
+  --blk-tile-red: #9c1a16;
+}
