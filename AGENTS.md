@@ -58,7 +58,8 @@ Run from the repository root:
 
 ## Definition of Done
 
-1. **Sync documentation:** Whenever you add or change user-facing features, workflows, architecture, or commands, update `README.md`, `AGENTS.md`, and any affected guides (`CONTRIBUTING.md`, `.agents/skills/`) before committing.
-2. **Run quality gate:** Run `npm run check` and verify exit code `0`.
-3. **Browser smoke test:** When modifying UI, audio, storage, or importers, smoke-test the running app in a browser (`npm run dev` or `npm run preview`) with zero console errors and zero failed network requests.
-4. **Repo hygiene & clean push:** Check `git status --short` and verify no secrets, `.env` files, private keys, local paths, `node_modules/`, `dist/`, or `.DS_Store` are committed before pushing.
+1. **Follow the `verify-and-deploy` skill:** Before any `git commit`, `git push`, or release to `main`, read `.agents/skills/verify-and-deploy/SKILL.md` in full and execute its workflow.
+2. **Sync documentation:** Check `git diff --stat` against `README.md`, `AGENTS.md`, and `CONTRIBUTING.md`; update them whenever user-facing features, workflows, architecture, or commands change (or explicitly confirm none are affected).
+3. **Run quality gate:** Run `npm run check` and verify exit code `0`.
+4. **Browser smoke test:** When modifying UI, audio, storage, or importers, smoke-test the running app in a browser (`npm run dev` or `npm run preview`) with zero console errors and zero failed network requests.
+5. **Repo hygiene, clean push & deploy watch:** Check `git status --short` and diffs to ensure no secrets, `.env` files, private keys, local paths, `node_modules/`, `dist/`, or `.DS_Store` are committed; after pushing to `main`, watch the GitHub Pages `deploy.yml` run and verify the live site returns `HTTP 200`.

@@ -1,19 +1,20 @@
 ---
 name: verify-and-deploy
-description: Verify Open Blook locally (sync README/AGENTS docs, check for secrets, run paths/types/tests/build, browser smoke check) and publish safely to GitHub Pages.
+description: MANDATORY before any git commit, git push, release, or publish in Open Blook. Trigger immediately whenever the user asks to commit, push, ship, deploy, verify, or finish work — checks README/AGENTS/CONTRIBUTING doc sync, scans for secrets and local paths, runs npm run check, performs a browser smoke check, pushes to main, and watches the GitHub Pages deployment.
 ---
 
 # Verify and Deploy Open Blook
 
-Run this workflow before finishing any feature, bugfix, or release to `main`.
+Run this workflow before finishing any feature, bugfix, commit, or release to `main`.
 
 ## 1. Sync Documentation & Repo Hygiene
 
 Before running checks or committing:
 
-1. Check `git diff --stat` against `README.md`, `AGENTS.md`, and `CONTRIBUTING.md`:
+1. Always inspect `git diff --stat` against `README.md`, `AGENTS.md`, and `CONTRIBUTING.md`:
    - Update `README.md` for any new or changed user-facing features, importers, modes, or setup steps.
    - Update `AGENTS.md` for any new or changed views, components, engine modules, invariants, or commands.
+   - If no documentation update is required (for example, pure styling refinements or an explicit user scope constraint), state that explicitly after checking.
 2. Check `git status --short` and scan diffs for accidental secrets, API keys, `.env` files, private keys, or local machine paths (`/Users/...`, `/home/...`); keep private/ephemeral files excluded via `.gitignore`.
 
 ## 2. Local Quality Gate
