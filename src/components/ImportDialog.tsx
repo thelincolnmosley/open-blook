@@ -17,7 +17,7 @@ const CHATGPT_IMPORT_PROMPT = `You are helping me create a study set for Open Bl
 
 Do NOT generate any questions yet. First, briefly ask me to share my study materials (notes, a file, textbook text, or a topic) and ask if I prefer multiple choice, type-answer, or a mix.
 
-Once I reply, start immediately with a single \`\`\`json code block (no intro text before it) using this exact format:
+Once I reply, start with one short line saying "I am now generating your Open Blook study set — wait until it finishes before copying.", then show a single \`\`\`json code block using this exact format:
 
 {
   "title": "Short Set Title",
