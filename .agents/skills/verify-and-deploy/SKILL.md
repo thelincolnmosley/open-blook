@@ -1,13 +1,22 @@
 ---
 name: verify-and-deploy
-description: Verify Open Blook locally (paths, types, tests, build, browser smoke check) and publish safely to GitHub Pages.
+description: Verify Open Blook locally (sync README/AGENTS docs, check for secrets, run paths/types/tests/build, browser smoke check) and publish safely to GitHub Pages.
 ---
 
 # Verify and Deploy Open Blook
 
 Run this workflow before finishing any feature, bugfix, or release to `main`.
 
-## 1. Local Quality Gate
+## 1. Sync Documentation & Repo Hygiene
+
+Before running checks or committing:
+
+1. Check `git diff --stat` against `README.md`, `AGENTS.md`, and `CONTRIBUTING.md`:
+   - Update `README.md` for any new or changed user-facing features, importers, modes, or setup steps.
+   - Update `AGENTS.md` for any new or changed views, components, engine modules, invariants, or commands.
+2. Check `git status --short` and scan diffs for accidental secrets, API keys, `.env` files, private keys, or local machine paths (`/Users/...`, `/home/...`); keep private/ephemeral files excluded via `.gitignore`.
+
+## 2. Local Quality Gate
 
 Run the full check suite from the repository root:
 
@@ -23,7 +32,7 @@ This runs:
 
 Fix any failure before moving on.
 
-## 2. Browser Smoke Verification (When UI, Audio, or Storage Changed)
+## 3. Browser Smoke Verification (When UI, Audio, or Storage Changed)
 
 Start the production preview or dev server:
 
@@ -37,7 +46,7 @@ Verify in a real browser with DevTools open (0 console errors, 0 failed network 
 3. **Study Session & Audio:** Confirm `theme-medieval.mp3` loads (`HTTP 200`), answer one question right (`correct.mp3` `HTTP 200`, `CORRECT` header) and one wrong (`incorrect.mp3` `HTTP 200`, `INCORRECT` header), and finish via Checkered Flag.
 4. **Reload Check:** Reload the page and confirm Tokens and Mastery % persisted.
 
-## 3. Commit, Push & Watch GitHub Pages Deploy
+## 4. Commit, Push & Watch GitHub Pages Deploy
 
 ```sh
 git status --short

@@ -7,7 +7,7 @@
 ## Features
 - **5-Tier Adaptive Mastery:** Tracks every question across *Unknown*, *Needs Review*, *Familiar*, *Proficient*, and *Mastered*, prioritizing missed questions until mastered.
 - **Rich Question Types:** Multiple choice (single and multi-select), typed answers (exact and contains matching), images, KaTeX math (`$...$`), and Read-Aloud speech synthesis.
-- **Easy Set Creation & Import:** Built-in Set Creator plus Quizlet paste, CSV/TSV (2-column, 7-column, and 8-column spreadsheet formats), JSON, and file upload importers.
+- **Easy Set Creation & Import:** Built-in Set Creator plus Quizlet paste, CSV/TSV (2-column, 7-column, and 8-column spreadsheet formats), JSON (including markdown code blocks), a copyable ChatGPT prompt importer, and file upload importers.
 - **Local Browser Persistence:** Sets, mastery progress, tokens, equipped Blook, and settings save automatically in IndexedDB and `localStorage` across visits.
 - **Cross-Browser Web Audio:** Preloaded Web Audio playback designed for low-latency SFX and music in both Chrome and Safari.
 

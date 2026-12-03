@@ -1,6 +1,37 @@
+# Dependencies & build output
 node_modules/
 dist/
-.DS_Store
 *.tsbuildinfo
+coverage/
+.vitest/
+
+# Environment & secrets
 .env
 .env.*
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & editor files
+.DS_Store
+._*
+Thumbs.db
+.idea/
+*.sw?
+*~
+
+# Ephemeral local AI tool state
+.gemini/
+.claude/
+.cursor/
+.windsurf/

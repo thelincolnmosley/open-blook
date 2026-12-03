@@ -26,11 +26,11 @@ Run from the repository root:
   - `StudySessionView.tsx` — Study Mode HUD, 40%/55% white question & 2-layer 3D answer stage, typing input, feedback banner, keyboard shortcuts.
   - `StudySummaryView.tsx` — End-of-session stats, animated Tokens reward, and question review.
   - `SetEditorView.tsx` — Set Creator / Editor with Multiple Choice, Type Answer, KaTeX preview, image upload, and JSON export.
-- `src/components/` — `ModalDialog.tsx` (native `<dialog>`), `BlookLockerDialog.tsx`, `StudySetupDialog.tsx`, `MasteryDrawer.tsx`, `SettingsDialog.tsx`, `ImportDialog.tsx`, `MathText.tsx`, `icons/BlooketIcons.tsx`.
+- `src/components/` — `ModalDialog.tsx` (native `<dialog>`), `BlookLockerDialog.tsx`, `StudySetupDialog.tsx`, `MasteryDrawer.tsx`, `SettingsDialog.tsx`, `ImportDialog.tsx` (Quizlet, CSV/Sheets, JSON, ChatGPT copy-prompt, file upload), `MathText.tsx`, `icons/BlooketIcons.tsx`.
 - `src/engine/` — Pure deterministic logic + unit tests in `src/engine/__tests__/`:
   - `mastery.ts` — 5-tier Adaptive Mastery FSM (`unknown` → `needs_review` → `familiar` → `proficient` → `mastered`) and weighted queue scheduler.
   - `grading.ts` — Single/multi-correct MC grading, normalized `exact`/`contains` typing grading, and Token/XP reward calculation.
-  - `importers.ts` — Quizlet paste (auto-delimiter), CSV/TSV (2-col, 7-col, 8-col template), and JSON parsers + exporter.
+  - `importers.ts` — Quizlet paste (auto-delimiter), CSV/TSV (2-col, 7-col, 8-col template), and forgiving JSON parsers (handles markdown code fences and surrounding prose) + exporter.
 - `src/audio/soundEngine.ts` — Preloaded Web Audio API (`AudioContext` + `AudioBuffer` + `GainNode`) engine with Safari silent-buffer gesture unlock.
 - `src/storage/db.ts` — IndexedDB (`open-blook-db`) with synchronous `localStorage` mirror (`open_blook_storage_v1`).
 - `src/styles/` — `fonts.css`, `tokens.css`, `blooket-3d.css`, plus `src/index.css`.
@@ -58,6 +58,7 @@ Run from the repository root:
 
 ## Definition of Done
 
-1. Run `npm run check` and verify exit code `0`.
-2. When modifying UI, audio, or importers, smoke-test the running app in a browser (`npm run dev` or `npm run preview`) with zero console errors and zero failed network requests.
-3. Push only clean, intentional changes—never commit `node_modules/`, `dist/`, or `.DS_Store`.
+1. **Sync documentation:** Whenever you add or change user-facing features, workflows, architecture, or commands, update `README.md`, `AGENTS.md`, and any affected guides (`CONTRIBUTING.md`, `.agents/skills/`) before committing.
+2. **Run quality gate:** Run `npm run check` and verify exit code `0`.
+3. **Browser smoke test:** When modifying UI, audio, storage, or importers, smoke-test the running app in a browser (`npm run dev` or `npm run preview`) with zero console errors and zero failed network requests.
+4. **Repo hygiene & clean push:** Check `git status --short` and verify no secrets, `.env` files, private keys, local paths, `node_modules/`, `dist/`, or `.DS_Store` are committed before pushing.
