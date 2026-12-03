@@ -292,8 +292,56 @@ function extractImageUrl(rawImage: unknown): string | undefined {
   return undefined;
 }
 
+function extractJsonCandidate(rawText: string): unknown {
+  const trimmed = rawText.trim();
+  if (!trimmed) {
+    throw new Error('Could not find valid JSON in the pasted text.');
+  }
+
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    // Fall through to code-fence and outermost-block extraction
+  }
+
+  for (const match of trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) {
+    const candidate = match[1]?.trim();
+    if (!candidate) continue;
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      // Try next code fence
+    }
+  }
+
+  const firstObj = trimmed.indexOf('{');
+  const firstArr = trimmed.indexOf('[');
+  const candidates: Array<{ openIdx: number; closeChar: string }> = [];
+
+  if (firstObj !== -1) {
+    candidates.push({ openIdx: firstObj, closeChar: '}' });
+  }
+  if (firstArr !== -1) {
+    candidates.push({ openIdx: firstArr, closeChar: ']' });
+  }
+  candidates.sort((a, b) => a.openIdx - b.openIdx);
+
+  for (const { openIdx, closeChar } of candidates) {
+    const closeIdx = trimmed.lastIndexOf(closeChar);
+    if (closeIdx > openIdx) {
+      try {
+        return JSON.parse(trimmed.slice(openIdx, closeIdx + 1));
+      } catch {
+        // Try next delimiter candidate
+      }
+    }
+  }
+
+  return JSON.parse(trimmed);
+}
+
 export function parseJsonSet(rawText: string): Partial<QuestionSet> & { questions: Question[] } {
-  const parsed = JSON.parse(rawText) as unknown;
+  const parsed = extractJsonCandidate(rawText);
   const isArrayRoot = Array.isArray(parsed);
   if (!parsed || typeof parsed !== 'object') {
     throw new Error('JSON must be an object or array of questions.');

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { soundEngine } from '../audio/soundEngine';
 import { UploadIcon } from './icons/BlooketIcons';
 import { parseCsvTsv, parseJsonSet, parseQuizletText } from '../engine/importers';
@@ -11,7 +11,39 @@ interface ImportDialogProps {
   onImportSet: (newSet: QuestionSet) => void;
 }
 
-type ImportTab = 'quizlet' | 'csv' | 'json';
+type ImportTab = 'quizlet' | 'csv' | 'json' | 'chatgpt';
+
+const CHATGPT_IMPORT_PROMPT = `You are helping me create a study set for Open Blook.
+
+Do NOT generate any questions yet. First, briefly ask me to share my study materials (notes, a file, textbook text, or a topic) and ask if I prefer multiple choice, type-answer, or a mix.
+
+Once I reply, briefly tell me to copy the code block below and paste it back into Open Blook, and then show a single \`\`\`json code block using this exact format:
+
+{
+  "title": "Short Set Title",
+  "description": "One-sentence summary of the topic",
+  "questions": [
+    {
+      "type": "mc",
+      "prompt": "Question text here (LaTeX like $x^2$ is supported)",
+      "answers": ["Option A", "Option B", "Option C", "Option D"],
+      "correctAnswers": ["Option A"],
+      "explanation": "Brief explanation of why this is correct"
+    },
+    {
+      "type": "typing",
+      "prompt": "Short-answer question here",
+      "correctAnswers": ["accepted answer", "alternate answer"],
+      "typingMatchMode": "exact",
+      "explanation": "Brief explanation"
+    }
+  ]
+}
+
+Rules:
+- For "mc" questions, include 2 to 4 plausible answer choices, and make sure every item in "correctAnswers" matches one of the strings in "answers" exactly.
+- For "typing" questions, keep "correctAnswers" short and clear (include reasonable alternate spellings or phrasing).
+- Make sure the JSON inside the code block is strictly valid JSON.`;
 
 export function ImportDialog({ open, onClose, onImportSet }: ImportDialogProps) {
   const [tab, setTab] = useState<ImportTab>('quizlet');
@@ -20,7 +52,57 @@ export function ImportDialog({ open, onClose, onImportSet }: ImportDialogProps) 
   const [termDelim, setTermDelim] = useState('\\t');
   const [rowDelim, setRowDelim] = useState('\\n');
   const [quizletMode, setQuizletMode] = useState<QuestionType>('mc');
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  async function handleCopyPrompt() {
+    soundEngine.playClick();
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(CHATGPT_IMPORT_PROMPT);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied) {
+      const container = document.activeElement?.closest('dialog') ?? document.body;
+      const textarea = document.createElement('textarea');
+      textarea.value = CHATGPT_IMPORT_PROMPT;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      container.appendChild(textarea);
+      textarea.select();
+      try {
+        copied = document.execCommand('copy');
+      } finally {
+        container.removeChild(textarea);
+      }
+    }
+
+    if (copied) {
+      setCopiedPrompt(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedPrompt(false);
+        copyTimerRef.current = null;
+      }, 2000);
+    }
+  }
 
   const previewResult = useMemo(() => {
     if (!rawText.trim()) return { count: 0, error: null as string | null };
@@ -161,6 +243,7 @@ export function ImportDialog({ open, onClose, onImportSet }: ImportDialogProps) 
               ['quizlet', 'From Quizlet'],
               ['csv', 'CSV / Sheets'],
               ['json', 'JSON'],
+              ['chatgpt', 'ChatGPT'],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -189,7 +272,7 @@ export function ImportDialog({ open, onClose, onImportSet }: ImportDialogProps) 
         </label>
       </div>
 
-      {tab !== 'json' ? (
+      {tab !== 'json' && tab !== 'chatgpt' ? (
         <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: 800 }}>
           Set Title
           <input
@@ -200,6 +283,38 @@ export function ImportDialog({ open, onClose, onImportSet }: ImportDialogProps) 
             placeholder="e.g. Spanish Unit 2"
           />
         </label>
+      ) : null}
+
+      {tab === 'chatgpt' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+            <span style={{ fontWeight: 800, fontSize: '0.9rem' }}>
+              1. Copy this prompt and paste it into ChatGPT
+            </span>
+            <button
+              type="button"
+              className={`blk-btn blk-btn--sm ${copiedPrompt ? 'blk-btn--green' : 'blk-btn--cyan'}`}
+              onClick={handleCopyPrompt}
+            >
+              {copiedPrompt ? 'Copied!' : 'Copy Prompt'}
+            </button>
+          </div>
+          <pre
+            className="blk-input"
+            style={{
+              margin: 0,
+              maxHeight: '130px',
+              overflowY: 'auto',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              fontFamily: 'monospace',
+              fontSize: '0.8rem',
+              lineHeight: 1.4,
+            }}
+          >
+            {CHATGPT_IMPORT_PROMPT}
+          </pre>
+        </div>
       ) : null}
 
       {tab === 'quizlet' ? (
@@ -256,10 +371,12 @@ export function ImportDialog({ open, onClose, onImportSet }: ImportDialogProps) 
           ? 'Paste your Quizlet export or flashcard list (Term + Tab / Dash / Comma + Def)'
           : tab === 'csv'
             ? 'Paste CSV / spreadsheet rows (2-column, 7-column, or official Blooket CSV)'
-            : 'Paste Open Blook / Blooket JSON'}
+            : tab === 'chatgpt'
+              ? "2. Paste ChatGPT's response here"
+              : 'Paste Open Blook / Blooket JSON'}
         <textarea
           className="blk-input"
-          rows={7}
+          rows={tab === 'chatgpt' ? 5 : 7}
           value={rawText}
           onChange={(e) => setRawText(e.target.value)}
           placeholder={
@@ -267,7 +384,9 @@ export function ImportDialog({ open, onClose, onImportSet }: ImportDialogProps) 
               ? 'Photosynthesis\tHow plants turn sunlight into food\nMitosis\tCell division making two identical cells'
               : tab === 'csv'
                 ? 'Question,Answer 1,Answer 2,Answer 3,Answer 4,Correct,Type\n"Capital of Italy",Rome,Milan,Venice,Naples,1,mc'
-                : '{"title": "My Set", "questions": [{"prompt": "2+2?", "answers": ["3","4"], "correctAnswers": ["4"]}]}'
+                : tab === 'chatgpt'
+                  ? 'Paste the JSON response from ChatGPT (code blocks are handled automatically)...'
+                  : '{"title": "My Set", "questions": [{"prompt": "2+2?", "answers": ["3","4"], "correctAnswers": ["4"]}]}'
           }
           style={{ fontFamily: 'monospace', fontSize: '0.9rem' }}
         />

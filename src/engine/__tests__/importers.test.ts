@@ -125,4 +125,61 @@ describe('Set Importers & Exporters', () => {
     expect(parsedArr.questions).toHaveLength(2);
     expect(parsedArr.questions[0].type).toBe('mc');
   });
+
+  it('extracts JSON from markdown code fences and surrounding conversational text', () => {
+    const payload = {
+      title: 'Cell Biology',
+      description: 'Key organelles and processes',
+      questions: [
+        {
+          type: 'mc',
+          prompt: 'Which organelle produces ATP?',
+          answers: ['Mitochondria', 'Golgi apparatus', 'Lysosome', 'Ribosome'],
+          correctAnswers: ['Mitochondria'],
+          explanation: 'Mitochondria generate ATP via cellular respiration.',
+        },
+        {
+          type: 'typing',
+          prompt: 'What process divides a cell nucleus into two identical nuclei?',
+          correctAnswers: ['mitosis'],
+          typingMatchMode: 'exact',
+          explanation: 'Mitosis produces two genetically identical daughter nuclei.',
+        },
+      ],
+    };
+    const jsonString = JSON.stringify(payload, null, 2);
+
+    // 1. JSON inside ```json ... ``` code fences
+    const fenced = `\`\`\`json\n${jsonString}\n\`\`\``;
+    const fromFenced = parseJsonSet(fenced);
+    expect(fromFenced.title).toBe('Cell Biology');
+    expect(fromFenced.questions).toHaveLength(2);
+    expect(fromFenced.questions[0].explanation).toBe(
+      'Mitochondria generate ATP via cellular respiration.'
+    );
+
+    // 2. JSON inside code fences surrounded by conversational intro/outro text
+    const fencedWithProse = `Here is your study set:\n\`\`\`json\n${jsonString}\n\`\`\`\nGood luck studying!`;
+    const fromFencedProse = parseJsonSet(fencedWithProse);
+    expect(fromFencedProse.title).toBe('Cell Biology');
+    expect(fromFencedProse.questions).toHaveLength(2);
+    expect(fromFencedProse.questions[1].type).toBe('typing');
+    expect(fromFencedProse.questions[1].correctAnswers).toEqual(['mitosis']);
+
+    // 3. Unfenced JSON surrounded by conversational text
+    const unfencedWithProse = `Sure! Copy the set below:\n${jsonString}\nLet me know if you want more questions.`;
+    const fromUnfencedProse = parseJsonSet(unfencedWithProse);
+    expect(fromUnfencedProse.title).toBe('Cell Biology');
+    expect(fromUnfencedProse.questions).toHaveLength(2);
+    expect(fromUnfencedProse.questions[0].type).toBe('mc');
+    expect(fromUnfencedProse.questions[1].explanation).toBe(
+      'Mitosis produces two genetically identical daughter nuclei.'
+    );
+
+    // 4. Prose containing square brackets before a JSON object
+    const bracketProse = `[Note] Copy this into Open Blook:\n${jsonString}`;
+    const fromBracketProse = parseJsonSet(bracketProse);
+    expect(fromBracketProse.title).toBe('Cell Biology');
+    expect(fromBracketProse.questions).toHaveLength(2);
+  });
 });
