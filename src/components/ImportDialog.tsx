@@ -17,7 +17,7 @@ const CHATGPT_IMPORT_PROMPT = `You are helping me create a study set for Open Bl
 
 Do NOT generate any questions yet. First, briefly ask me to share my study materials (notes, a file, textbook text, or a topic) and ask if I prefer multiple choice, type-answer, or a mix.
 
-Once I reply, briefly tell me to copy the code block below and paste it back into Open Blook, and then show a single \`\`\`json code block using this exact format:
+Once I reply, start immediately with a single \`\`\`json code block (no intro text before it) using this exact format:
 
 {
   "title": "Short Set Title",
@@ -25,17 +25,10 @@ Once I reply, briefly tell me to copy the code block below and paste it back int
   "questions": [
     {
       "type": "mc",
-      "prompt": "Single-answer question here (LaTeX like $x^2$ is supported)",
+      "prompt": "Question text here (LaTeX like $x^2$ is supported)",
       "answers": ["Option A", "Option B", "Option C", "Option D"],
       "correctAnswers": ["Option A"],
       "explanation": "Brief explanation of why this is correct"
-    },
-    {
-      "type": "mc",
-      "prompt": "Select all that apply: multi-answer question here",
-      "answers": ["Option A", "Option B", "Option C", "Option D"],
-      "correctAnswers": ["Option A", "Option C"],
-      "explanation": "Brief explanation of all correct choices"
     },
     {
       "type": "typing",
@@ -47,9 +40,11 @@ Once I reply, briefly tell me to copy the code block below and paste it back int
   ]
 }
 
+After the code block finishes, add one short line below it saying: "Done! Copy the code block above and paste it back into Open Blook."
+
 Rules:
-- For "mc" questions, include 2 to 4 unique, concise answer choices (they appear on compact answer tiles).
-- "mc" questions can have ONE correct answer or MULTIPLE correct answers (select-all-that-apply) by listing multiple items in "correctAnswers". Every item in "correctAnswers" must match one of the strings in "answers" exactly, and multi-answer prompts should say "Select all that apply".
+- For "mc" questions, include 2 to 4 unique, concise answer choices (they appear on compact answer tiles) and default to ONE correct answer.
+- Only make an "mc" question multi-answer ("Select all that apply") sparingly when the concept genuinely has multiple correct answers or I explicitly ask for it—never force multi-answer onto questions that naturally have a single answer. When you do use multiple correct answers, list each one in "correctAnswers" and mention "Select all that apply" in the prompt. Every item in "correctAnswers" must match one of the strings in "answers" exactly.
 - For "typing" questions, keep "correctAnswers" short and clear (grading ignores capitalization and accents). Use "typingMatchMode": "exact" for exact words/numbers, or "contains" when matching a key term inside a longer response.
 - If using LaTeX math ($...$), double-escape backslashes so the JSON stays valid (for example, "$\\\\frac{1}{2}$").
 - Make sure the JSON inside the code block is strictly valid JSON.`;
