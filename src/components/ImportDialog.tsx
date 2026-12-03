@@ -25,10 +25,17 @@ Once I reply, briefly tell me to copy the code block below and paste it back int
   "questions": [
     {
       "type": "mc",
-      "prompt": "Question text here (LaTeX like $x^2$ is supported)",
+      "prompt": "Single-answer question here (LaTeX like $x^2$ is supported)",
       "answers": ["Option A", "Option B", "Option C", "Option D"],
       "correctAnswers": ["Option A"],
       "explanation": "Brief explanation of why this is correct"
+    },
+    {
+      "type": "mc",
+      "prompt": "Select all that apply: multi-answer question here",
+      "answers": ["Option A", "Option B", "Option C", "Option D"],
+      "correctAnswers": ["Option A", "Option C"],
+      "explanation": "Brief explanation of all correct choices"
     },
     {
       "type": "typing",
@@ -41,8 +48,10 @@ Once I reply, briefly tell me to copy the code block below and paste it back int
 }
 
 Rules:
-- For "mc" questions, include 2 to 4 plausible answer choices, and make sure every item in "correctAnswers" matches one of the strings in "answers" exactly.
-- For "typing" questions, keep "correctAnswers" short and clear (include reasonable alternate spellings or phrasing).
+- For "mc" questions, include 2 to 4 unique, concise answer choices (they appear on compact answer tiles).
+- "mc" questions can have ONE correct answer or MULTIPLE correct answers (select-all-that-apply) by listing multiple items in "correctAnswers". Every item in "correctAnswers" must match one of the strings in "answers" exactly, and multi-answer prompts should say "Select all that apply".
+- For "typing" questions, keep "correctAnswers" short and clear (grading ignores capitalization and accents). Use "typingMatchMode": "exact" for exact words/numbers, or "contains" when matching a key term inside a longer response.
+- If using LaTeX math ($...$), double-escape backslashes so the JSON stays valid (for example, "$\\\\frac{1}{2}$").
 - Make sure the JSON inside the code block is strictly valid JSON.`;
 
 export function ImportDialog({ open, onClose, onImportSet }: ImportDialogProps) {
